@@ -17,8 +17,10 @@ def main(path):
     print(id_amounts)
     print()
     sorted_ids = list(id_amounts.keys())
-    solution = sorted_ids[0] * sorted_ids[1] * sorted_ids[2]
-    print(f'Die drei Häufigsten IDs sind {sorted_ids[0:3]}. Das Produkt aus diesen ist: {solution}.')
+    solution_most_commopn = sorted_ids[0] * sorted_ids[1] * sorted_ids[2]
+    solution_least_common = sorted_ids[-1] * sorted_ids[-2] * sorted_ids[-3]
+    print(f'Die drei Häufigsten IDs sind {sorted_ids[0:3]}. Das Produkt aus diesen ist: {solution_most_commopn}.')
+    print(f'Die drei Unhäufigsten IDs sind {sorted_ids[-4:-1]}. Das Produkt aus diesen ist: {solution_least_common}.')
 
 if __name__ == '__main__':
     main('inputs_day01.txt')
