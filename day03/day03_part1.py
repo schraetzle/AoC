@@ -3,7 +3,7 @@ def read_file(path):
         lines = file.readlines()
 
         points = []
-        for y, line in enumerate(lines):
+        for line in lines:
             points_in_line = []
             for x, char in enumerate(line):
                 if char != '#':
@@ -26,7 +26,7 @@ def main(path):
                     continue
                 if x1 in points[i + dist] and x2 in points[i + dist]:
                     squares.append(((x1, i), (x2, i), (x1, i + dist), (x2, i + dist)))
-                    
+
     print(f'Es gibt insgesammt {len(squares)} Quadrate.')
 
 if __name__ == '__main__':
