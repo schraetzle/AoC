@@ -50,28 +50,28 @@ def main(path, part):
     else:
         barcode = read_file(path, part=2)
         length = 0
-        found = False
-        while not found:
+        solved = False
+        while not solved:
             length += 1
             working = True
 
-            for start_idx in range(length):
-                expected_color = None
-                idx = start_idx
+            for pattern_idx in range(length):
+                expected_char = None
+                barcode_idx = pattern_idx
 
-                while idx < len(barcode):
-                    char = barcode[idx]
+                while barcode_idx < len(barcode):
+                    char = barcode[barcode_idx]
                     if char != '?':
-                        if expected_color is None:
-                            expected_color = char
-                        elif char != expected_color:
+                        if expected_char is None:
+                            expected_char = char
+                        elif char != expected_char:
                             working = False
                             break
-                    idx += length
+                    barcode_idx += length
                 if not working:
                     break
             if working:
-                found = True
+                solved = True
 
         print(length)
 
