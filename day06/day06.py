@@ -1,4 +1,4 @@
-import sys
+import sys, math
 
 sys.setrecursionlimit(20_000)
 
@@ -36,23 +36,45 @@ def read_file(path):
     return connections, dict(sorted(amount_connections.items(), key=lambda x: x[1]))
 
 def calc_dist_to_edge(start_light, connections, amount_connections, dist, already_seen):
+    if dist > 21:
+        return 30
+    
     if amount_connections[start_light] < 4:
         return dist
 
-    best_dist = float('inf')
+    print(dist)
+
+    best_dist = float('-inf')
     already_seen.add(start_light)
     for light in connections[start_light]:
         if not light in already_seen:
             cur_dist = calc_dist_to_edge(light, connections, amount_connections, dist+1, already_seen)
-            if cur_dist < best_dist:
+            if cur_dist > best_dist:
                 best_dist = cur_dist
     already_seen.remove(start_light)
     return best_dist
 
+def hope_and_pray(connections, amount_connections):
+    scores = {k: 0 for k, v in dict(sorted(amount_connections.items(), key=lambda x: x[1])).items()}
+    corners = list(scores.keys())[:4]
+    for corner in corners:
+        cur_numbers = {corner}
+        already_seen = {corner}
+        for _ in range(int(math.sqrt(len(connections.keys())))):
+            new_numbers = set()
+            for num in cur_numbers:
+                for neighbor in connections[num]:
+                    scores[num] += len(cur_numbers)
+
+                    if not neighbor in already_seen:
+                        already_seen.add(num)
+                        new_numbers.add(neighbor)
+            cur_numbers = new_numbers
+    return dict(sorted(scores.items(), key=lambda x: x[1], reverse=True))
+
 def main(path):
     connections, amount_connections = read_file(path)
-    sorted_connections = sorted(connections.items(), key=lambda x: calc_dist_to_edge(x[0], connections, amount_connections, dist=0, already_seen=set()))
-    print(sorted_connections)
+    print(hope_and_pray(connections, amount_connections))
 
 if __name__ == '__main__':
     main('inputs_day06.txt')
