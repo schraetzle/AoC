@@ -54,7 +54,7 @@ def calc_dist_to_edge(start_light, connections, amount_connections, dist, alread
     already_seen.remove(start_light)
     return best_dist
 
-def hope_and_pray(connections, amount_connections):
+def part_one(connections, amount_connections):
     scores = {k: 0 for k, v in dict(sorted(amount_connections.items(), key=lambda x: x[1])).items()}
     corners = list(scores.keys())[:4]
     for corner in corners:
@@ -64,9 +64,8 @@ def hope_and_pray(connections, amount_connections):
             new_numbers = set()
             for num in cur_numbers:
                 for neighbor in connections[num]:
-                    scores[num] += len(cur_numbers)
-
                     if not neighbor in already_seen:
+                        scores[num] += len(cur_numbers)
                         already_seen.add(num)
                         new_numbers.add(neighbor)
             cur_numbers = new_numbers
@@ -74,7 +73,7 @@ def hope_and_pray(connections, amount_connections):
 
 def main(path):
     connections, amount_connections = read_file(path)
-    print(hope_and_pray(connections, amount_connections))
+    print(part_one(connections, amount_connections))
 
 if __name__ == '__main__':
     main('inputs_day06.txt')
