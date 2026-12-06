@@ -8,6 +8,8 @@ def read_file(path):
         amount_connections = {}
         for line in file.readlines():
             line = line.strip()
+            if not line:
+                continue
             split_line = line.split('-')
             key = int(split_line[0])
             values = [int(v) for v in split_line[1].split(',')]
@@ -66,7 +68,7 @@ def part_one(connections, amount_connections):
                 scores[num] += len(cur_numbers)
                 for neighbor in connections[num]:
                     if not neighbor in already_seen:
-                        already_seen.add(num)
+                        already_seen.add(neighbor)
                         new_numbers.add(neighbor)
             cur_numbers = new_numbers
     return dict(sorted(scores.items(), key=lambda x: x[1], reverse=True))
@@ -75,6 +77,8 @@ def update_scores(connections, start, scores, lenght, idx):
     cur_numbers = {start}
     already_seen = {start}
     for i in range(lenght * 2):
+        if not cur_numbers:
+            break
         new_numbers = set()
         for num in cur_numbers:
             scores[num][idx] += i
@@ -91,7 +95,7 @@ def create_grid(connections, amount_connections):
     lenght = int(math.sqrt(len(connections.keys())))
     cur_corner = corners[0]
 
-    # claculate dist to first corner
+    # calculate dist to first corner
     scores = update_scores(connections, cur_corner, scores, lenght, idx=0)
 
     # find second corner
@@ -107,20 +111,78 @@ def create_grid(connections, amount_connections):
     scores = update_scores(connections, cur_corner, scores, lenght, idx=1)
 
     scores = dict(sorted(scores.items(), key=lambda x: sum(x[1])))
-    rows = {row: [] for row in range(lenght)}
-    for num, score in scores.items():
-        row_idx = sum(score) // 2 - 1
-        if 0 <= row_idx < lenght:
-            rows[row_idx].append(num)
-    for row in rows.keys():
-        rows[row] = sorted(rows[row], key=lambda x: scores[x][0])
+    sorted_nums = [num for num, _ in sorted(scores.items(), key=lambda item: (sum(item[1]), item[1][0]))] # fist sorting rows: sum(item[1]) then row idx: item[1][0]
+    rows = {}
+    for row_idx in range(lenght):
+        start = row_idx * lenght
+        end = start + lenght
+        rows[row_idx] = sorted_nums[start:end]
     return rows
-    
+
+def get_positions(rows):
+    positions = {}
+    for r_idx, row in rows.items():
+        for c_idx, id in enumerate(row):
+            positions[id] = (c_idx, r_idx)
+    return positions
+
+def flip_vertical(rows):
+    ordered = [rows[r] for r in sorted(rows.keys(), reverse=True)]
+    return {idx: row for idx, row in enumerate(ordered)}
+
+def flip_horizontal(rows):
+    return {r: list(reversed(rows[r])) for r in sorted(rows.keys())}
+
+def rotate_cc(rows):
+    lenght = len(rows.keys())
+    rotated = {}
+    for new_row_idx, col in enumerate(range(lenght - 1, -1, -1)):
+        rotated[new_row_idx] = [rows[r][col] for r in rows.keys() if col < lenght]
+    return rotated
+
+def orient_and_find(rows, targets, target_id):
+    possible_rows_oriantaions = []
+    for do_flip in (False, True):
+        if do_flip:
+            new_rows = flip_vertical(rows)
+        else:
+            new_rows = {r: list(row) for r, row in rows.items()}
+        for i in range(4):
+            possible_rows_oriantaions.append(new_rows)
+            new_rows = rotate_cc(new_rows)
+
+    for grid in possible_rows_oriantaions:
+        positions = get_positions(grid)
+
+        cur_target_x, cur_target_y = positions[1]
+        target_x, target_y = targets[1]
+        offset_x, offset_y = target_x - cur_target_x, target_y - cur_target_y
+
+        all_targets_matching = True
+        for light_id, (expected_x, expected_y) in targets.items():
+            cur_x, cur_y = positions[light_id]
+            if (cur_x + offset_x, cur_y + offset_y) != (expected_x, expected_y):
+                all_targets_matching = False
+                break
+
+        if all_targets_matching and target_id in positions:
+            final_x, final_y = positions[target_id]
+            return (final_x + offset_x, final_y + offset_y)
+
+    return None
+
 def main(path):
     connections, amount_connections = read_file(path)
-    grid = create_grid(connections, amount_connections)
-    for row in grid.values():
-        print(row)
+    rows = create_grid(connections, amount_connections)
+
+    targets = {
+        1: (47, 30),
+        2: (29, 59),
+        3: (56, 35),
+    }
+
+    coords_2026 = orient_and_find(rows, targets, 2026)
+    print("Koordinaten von 2026:", coords_2026)
 
 if __name__ == '__main__':
     main('inputs_day06.txt')
