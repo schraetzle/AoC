@@ -78,7 +78,7 @@ def main():
 
     total = 1
     for region_paths in all_paths:
-        total *= sum(len(region_path) for region_path in region_paths)
+        total *= sum(len(region_path) - 1 for region_path in region_paths) # start square doesn't count
     print(total)
 
 if __name__ == '__main__':
