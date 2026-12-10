@@ -66,14 +66,20 @@ def cut_maze(full_maze):
 
 def main():
     regions = read_file('inputs_day10.txt')
-    len_all_paths = 0
+    all_paths = []
     for region in regions:
+        region_paths = []
         mazes = cut_maze(region)
         for maze in mazes:
             path = bfs_maze(maze)
-            if not path is None:
-                len_all_paths += len(path)
-    print(len_all_paths)
+            if path is not None:
+                region_paths.append(path)
+        all_paths.append(region_paths)
+
+    total = 1
+    for region_paths in all_paths:
+        total *= sum(len(region_path) for region_path in region_paths)
+    print(total)
 
 if __name__ == '__main__':
     main()
